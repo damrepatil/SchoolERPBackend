@@ -2,19 +2,22 @@ package com.example.erp.config;
 
 import com.example.erp.model.Feature;
 import com.example.erp.model.Role;
+import com.example.erp.model.Student;
 import com.example.erp.repository.FeatureRepository;
 import com.example.erp.repository.RoleRepository;
+import com.example.erp.repository.StudentRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 
 @Configuration
 public class DataInitializer {
     @Bean
-    CommandLineRunner initRolesAndFeatures(RoleRepository roleRepository, FeatureRepository featureRepository) {
+    CommandLineRunner initRolesAndFeatures(RoleRepository roleRepository, FeatureRepository featureRepository, StudentRepository studentRepository) {
         return args -> {
             // Initialize roles
             if (roleRepository.count() == 0) {
@@ -57,6 +60,18 @@ public class DataInitializer {
                 featureRepository.save(markAttendance);
                 // Add more features as needed
             }
+            
+            // Initialize sample students with barcodes for testing
+            if (studentRepository.count() == 0) {
+                List<Student> sampleStudents = Arrays.asList(
+                    createStudent("John", "Doe", "john.doe@school.edu", "1234567890", LocalDate.of(2008, 5, 15), "10", "A", "Jane Doe", "0987654321", "123 Main St", "STU001"),
+                    createStudent("Alice", "Smith", "alice.smith@school.edu", "1234567891", LocalDate.of(2008, 3, 22), "10", "A", "Bob Smith", "0987654322", "456 Oak Ave", "STU002"),
+                    createStudent("Bob", "Johnson", "bob.johnson@school.edu", "1234567892", LocalDate.of(2008, 7, 10), "10", "B", "Carol Johnson", "0987654323", "789 Pine Rd", "STU003"),
+                    createStudent("Carol", "Brown", "carol.brown@school.edu", "1234567893", LocalDate.of(2007, 9, 5), "11", "A", "David Brown", "0987654324", "321 Elm St", "STU004"),
+                    createStudent("David", "Wilson", "david.wilson@school.edu", "1234567894", LocalDate.of(2007, 11, 18), "11", "B", "Emma Wilson", "0987654325", "654 Maple Ave", "STU005")
+                );
+                studentRepository.saveAll(sampleStudents);
+            }
         };
     }
 
@@ -70,5 +85,23 @@ public class DataInitializer {
         role.setStatus("active");
         role.setUserCount(userCount);
         return role;
+    }
+    
+    private Student createStudent(String firstName, String lastName, String email, String phone, 
+                                 LocalDate dateOfBirth, String studentClass, String section, 
+                                 String parentName, String parentPhone, String address, String barcode) {
+        Student student = new Student();
+        student.setFirstName(firstName);
+        student.setLastName(lastName);
+        student.setEmail(email);
+        student.setPhone(phone);
+        student.setDateOfBirth(dateOfBirth);
+        student.setStudentClass(studentClass);
+        student.setSection(section);
+        student.setParentName(parentName);
+        student.setParentPhone(parentPhone);
+        student.setAddress(address);
+        student.setBarcode(barcode);
+        return student;
     }
 }

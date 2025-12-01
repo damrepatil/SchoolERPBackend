@@ -113,4 +113,68 @@ public class StudentController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
+    @PostMapping("/assign-barcodes")
+    public ResponseEntity<?> assignBarcodesToExistingStudents() {
+        try {
+            List<Student> students = studentRepository.findAll();
+            int counter = 1;
+            
+            for (Student student : students) {
+                if (student.getBarcode() == null || student.getBarcode().isEmpty()) {
+                    // Generate a more robust barcode format: AC-YYYY-NNNN
+                    // AC = Academe Connect, YYYY = Year, NNNN = Sequential number
+                    String year = String.valueOf(java.time.Year.now().getValue());
+                    String barcode = "AC-" + year + "-" + String.format("%04d", counter);
+                    student.setBarcode(barcode);
+                    studentRepository.save(student);
+                    counter++;
+                }
+            }
+            
+            return ResponseEntity.ok("Barcodes assigned to " + (counter - 1) + " students");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error assigning barcodes: " + e.getMessage());
+        }
+    }
+    
+    @PostMapping("/regenerate-barcodes")
+    public ResponseEntity<?> regenerateAllBarcodes() {
+        try {
+            List<Student> students = studentRepository.findAll();
+            int counter = 1;
+            
+            for (Student student : students) {
+                // Generate a more robust barcode format: AC-YYYY-NNNN
+                String year = String.valueOf(java.time.Year.now().getValue());
+                String barcode = "AC-" + year + "-" + String.format("%04d", counter);
+                student.setBarcode(barcode);
+                studentRepository.save(student);
+                counter++;
+            }
+            
+            return ResponseEntity.ok("All barcodes regenerated for " + students.size() + " students");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error regenerating barcodes: " + e.getMessage());
+        }
+    }
+    
+    @GetMapping("/barcode/{barcode}")
+    public ResponseEntity<?> getStudentByBarcode(@PathVariable String barcode) {
+        try {
+            String cleanBarcode = barcode.trim().toUpperCase();
+            Optional<Student> student = studentRepository.findByBarcodeExact(cleanBarcode);
+            
+            if (student.isPresent()) {
+                return ResponseEntity.ok(student.get());
+            } else {
+                return ResponseEntity.notFound().build();
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error finding student: " + e.getMessage());
+        }
+    }
 }

@@ -33,6 +33,9 @@ public class Student {
     @Column(length = 500)
     private String address;
 
+    @Column(name = "barcode", unique = true)
+    private String barcode;
+
     public Student() {}
 
     // Getters and setters (generated)
@@ -68,6 +71,9 @@ public class Student {
 
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
+
+    public String getBarcode() { return barcode; }
+    public void setBarcode(String barcode) { this.barcode = barcode; }
 
     @Override
     public String toString() {

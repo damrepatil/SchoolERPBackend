@@ -14,6 +14,7 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
 
     @Query("SELECT a FROM Attendance a WHERE a.date = :date")
     List<Attendance> findAllByDate(@Param("date") LocalDate date);
+    
 }
 
 

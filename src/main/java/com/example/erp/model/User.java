@@ -36,6 +36,9 @@ public class User {
     @Column(name = "created_at")
     private String createdAt;
 
+    @Column(name = "first_login")
+    private Boolean firstLogin = true;
+
     // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -66,5 +69,8 @@ public class User {
 
     public String getCreatedAt() { return createdAt; }
     public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
+
+    public Boolean getFirstLogin() { return firstLogin; }
+    public void setFirstLogin(Boolean firstLogin) { this.firstLogin = firstLogin; }
 }
 
